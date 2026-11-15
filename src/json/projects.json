@@ -595,6 +595,24 @@
     }
   },
   {
+    "name": "JSON Editor",
+    "language": [
+      "cn"
+    ],
+    "framework": "Tuari",
+    "platform": [
+      "d"
+    ],
+    "deprecated": false,
+    "type": "application",
+    "detail": {
+      "en": "JSON Editor",
+      "cn": "JSON编辑器"
+    },
+    "github": "https://github.com/Zhoucheng133/JSON-Editor",
+    "icon": "/apps/json.svg"
+  },
+  {
     "name": "EasyChat",
     "github": "https://github.com/Zhoucheng133/EasyChat",
     "icon": "/apps/easychat.svg",
@@ -667,7 +685,7 @@
     "name": "Anime Update Panel",
     "github": "https://github.com/Zhoucheng133/Anime-Update-Panel",
     "icon": "/apps/aup.svg",
-   "language": [
+    "language": [
       "zh-cn"
     ],
     "framework": "Flutter",
