@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import projectsData from './json/projects.json'
 
@@ -69,17 +69,21 @@ const initTheme = () => {
   })
 }
 
-const toggleTheme = () => {
-  if (themeMode.value === 'auto') {
-    themeMode.value = 'dark'
-  } else if (themeMode.value === 'dark') {
-    themeMode.value = 'light'
-  } else {
-    themeMode.value = 'auto'
-  }
-  localStorage.setItem('theme', themeMode.value)
+const themeDropdownOpen = ref(false)
+const themeDropdownRef = ref<HTMLElement | null>(null)
+
+const setTheme = (mode: 'auto' | 'dark' | 'light') => {
+  themeMode.value = mode
+  localStorage.setItem('theme', mode)
   applyTheme()
+  themeDropdownOpen.value = false
 }
+
+const themeOptions = computed(() => [
+  { value: 'auto' as const, label: t('themeAuto') },
+  { value: 'dark' as const, label: t('themeDark') },
+  { value: 'light' as const, label: t('themeLight') }
+])
 
 const applyTheme = () => {
   let isDark = false
@@ -99,13 +103,37 @@ const applyTheme = () => {
 }
 
 // Language handling
-const toggleLanguage = () => {
-  locale.value = locale.value === 'en' ? 'cn' : 'en'
-  localStorage.setItem('locale', locale.value)
+const languages = [
+  { code: 'en', label: 'English' },
+  { code: 'cn', label: '中文' }
+] as const
+
+const languageDropdownOpen = ref(false)
+const languageDropdownRef = ref<HTMLElement | null>(null)
+
+const setLanguage = (lang: 'en' | 'cn') => {
+  locale.value = lang
+  localStorage.setItem('locale', lang)
+  languageDropdownOpen.value = false
+}
+
+const handleClickOutside = (event: MouseEvent) => {
+  const target = event.target as Node
+  if (languageDropdownRef.value && !languageDropdownRef.value.contains(target)) {
+    languageDropdownOpen.value = false
+  }
+  if (themeDropdownRef.value && !themeDropdownRef.value.contains(target)) {
+    themeDropdownOpen.value = false
+  }
 }
 
 onMounted(() => {
   initTheme()
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
 })
 
 // Filtering projects
@@ -157,52 +185,125 @@ const getPlatformName = (p: string) => {
           </div>
         </div>
 
-        <div class="flex items-center space-x-3">
+        <div class="flex items-center space-x-2">
           <!-- GitHub Link -->
           <a
             href="https://github.com/Zhoucheng133/Project-Page"
             target="_blank"
             rel="noopener noreferrer"
-            class="cursor-pointer px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center space-x-1.5 text-slate-700 dark:text-slate-300"
+            class="cursor-pointer p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300"
             :title="t('github')"
+            :aria-label="t('github')"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
               <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
             </svg>
-            <span>{{ t('github') }}</span>
           </a>
 
-          <!-- Language Toggle -->
-          <button
-            @click="toggleLanguage"
-            class="cursor-pointer px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center space-x-1.5"
-            :title="t('switchLang')"
-          >
-            <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-            </svg>
-            <span>{{ t('switchLang') }}</span>
-          </button>
+          <!-- Language Dropdown -->
+          <div ref="languageDropdownRef" class="relative">
+            <button
+              @click="languageDropdownOpen = !languageDropdownOpen"
+              class="cursor-pointer p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-300"
+              :title="t('language')"
+              :aria-label="t('language')"
+              aria-haspopup="listbox"
+              :aria-expanded="languageDropdownOpen"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+              </svg>
+            </button>
 
-          <!-- Theme Toggle -->
-          <button
-            @click="toggleTheme"
-            class="cursor-pointer p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-300"
-            :title="t('themeToggle') + ' (' + (themeMode === 'auto' ? t('themeAuto') : themeMode === 'dark' ? t('themeDark') : t('themeLight')) + ')'"
-          >
-            <!-- Auto icon -->
-            <svg v-if="themeMode === 'auto'" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <!-- Dark / Moon icon -->
-            <svg v-else-if="themeMode === 'dark'" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-            <!-- Light / Sun icon -->
-            <svg v-else class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-          </button>
+            <div
+              v-if="languageDropdownOpen"
+              role="listbox"
+              class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
+            >
+              <button
+                v-for="lang in languages"
+                :key="lang.code"
+                @click="setLanguage(lang.code)"
+                role="option"
+                :aria-selected="locale === lang.code"
+                :class="[
+                  'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
+                  locale === lang.code
+                    ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ]"
+              >
+                <span>{{ lang.label }}</span>
+                <svg v-if="locale === lang.code" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Theme Dropdown -->
+          <div ref="themeDropdownRef" class="relative">
+            <button
+              @click="themeDropdownOpen = !themeDropdownOpen"
+              class="cursor-pointer p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-300"
+              :title="t('themeToggle')"
+              :aria-label="t('themeToggle')"
+              aria-haspopup="listbox"
+              :aria-expanded="themeDropdownOpen"
+            >
+              <!-- Auto icon -->
+              <svg v-if="themeMode === 'auto'" class="w-4 h-4 text-slate-600 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <!-- Dark / Moon icon -->
+              <svg v-else-if="themeMode === 'dark'" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <!-- Light / Sun icon -->
+              <svg v-else class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            </button>
+
+            <div
+              v-if="themeDropdownOpen"
+              role="listbox"
+              class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
+            >
+              <button
+                v-for="option in themeOptions"
+                :key="option.value"
+                @click="setTheme(option.value)"
+                role="option"
+                :aria-selected="themeMode === option.value"
+                :class="[
+                  'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
+                  themeMode === option.value
+                    ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ]"
+              >
+                <span class="flex items-center space-x-2">
+                  <!-- Auto icon -->
+                  <svg v-if="option.value === 'auto'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <!-- Dark / Moon icon -->
+                  <svg v-else-if="option.value === 'dark'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                  </svg>
+                  <!-- Light / Sun icon -->
+                  <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  <span>{{ option.label }}</span>
+                </span>
+                <svg v-if="themeMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
