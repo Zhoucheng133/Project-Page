@@ -30,7 +30,8 @@ const messages = {
     themeAuto: 'Auto',
     themeDark: 'Dark',
     themeLight: 'Light',
-    categories: 'Categories'
+    categories: 'Categories',
+    langAuto: 'Auto'
   },
   cn: {
     title: '项目作品集',
@@ -61,7 +62,8 @@ const messages = {
     themeAuto: '自动',
     themeDark: '深色',
     themeLight: '浅色',
-    categories: '分类'
+    categories: '分类',
+    langAuto: '自动'
   }
 }
 

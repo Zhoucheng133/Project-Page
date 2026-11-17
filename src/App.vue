@@ -113,17 +113,46 @@ const applyTheme = () => {
 }
 
 // Language handling
-const languages = [
-  { code: 'en', label: 'English' },
-  { code: 'cn', label: '中文' }
-] as const
+const languageMode = ref<'auto' | 'en' | 'cn'>('auto')
+
+const initLocale = () => {
+  const saved = localStorage.getItem('locale') as 'auto' | 'en' | 'cn' | null
+  if (saved && ['auto', 'en', 'cn'].includes(saved)) {
+    languageMode.value = saved
+  } else {
+    languageMode.value = 'auto'
+  }
+  applyLocale()
+
+  window.addEventListener('languagechange', () => {
+    if (languageMode.value === 'auto') {
+      applyLocale()
+    }
+  })
+}
+
+const applyLocale = () => {
+  if (languageMode.value === 'auto') {
+    const navLang = navigator.language.toLowerCase()
+    locale.value = navLang.startsWith('zh') ? 'cn' : 'en'
+  } else {
+    locale.value = languageMode.value
+  }
+}
+
+const languageOptions = computed(() => [
+  { value: 'auto' as const, label: t('langAuto') },
+  { value: 'en' as const, label: 'English' },
+  { value: 'cn' as const, label: '中文' }
+])
 
 const languageDropdownOpen = ref(false)
 const languageDropdownRef = ref<HTMLElement | null>(null)
 
-const setLanguage = (lang: 'en' | 'cn') => {
-  locale.value = lang
-  localStorage.setItem('locale', lang)
+const setLanguage = (mode: 'auto' | 'en' | 'cn') => {
+  languageMode.value = mode
+  localStorage.setItem('locale', mode)
+  applyLocale()
   languageDropdownOpen.value = false
 }
 
@@ -139,6 +168,7 @@ const handleClickOutside = (event: MouseEvent) => {
 
 onMounted(() => {
   initTheme()
+  initLocale()
   document.addEventListener('click', handleClickOutside)
 })
 
@@ -231,20 +261,20 @@ const getPlatformName = (p: string) => {
               class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
             >
               <button
-                v-for="lang in languages"
-                :key="lang.code"
-                @click="setLanguage(lang.code)"
+                v-for="option in languageOptions"
+                :key="option.value"
+                @click="setLanguage(option.value)"
                 role="option"
-                :aria-selected="locale === lang.code"
+                :aria-selected="languageMode === option.value"
                 :class="[
                   'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
-                  locale === lang.code
+                  languageMode === option.value
                     ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
                     : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 ]"
               >
-                <span>{{ lang.label }}</span>
-                <svg v-if="locale === lang.code" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span>{{ option.label }}</span>
+                <svg v-if="languageMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
               </button>
