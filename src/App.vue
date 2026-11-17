@@ -48,6 +48,16 @@ const toggleCategory = (cat: string) => {
   collapsedCategories.value[cat] = !collapsedCategories.value[cat]
 }
 
+const jumpToCategory = (cat: string) => {
+  collapsedCategories.value[cat] = false
+  setTimeout(() => {
+    const el = document.getElementById('cat-' + cat)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, 50)
+}
+
 const { locale, t } = useI18n()
 
 // Theme handling
@@ -311,76 +321,99 @@ const getPlatformName = (p: string) => {
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Search and Filter Section -->
-      <div class="mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
-        <!-- Search Bar -->
-        <div class="relative w-full md:w-96">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </span>
-          <input
-            v-model="searchQuery"
-            type="text"
-            :placeholder="t('search')"
-            class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 transition-all shadow-sm"
-          />
+      <div class="mb-8 space-y-4">
+        <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+          <!-- Search Bar -->
+          <div class="relative w-full md:w-96">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              v-model="searchQuery"
+              type="text"
+              :placeholder="t('search')"
+              class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 dark:focus:ring-teal-400 transition-all shadow-sm"
+            />
+          </div>
+
+          <!-- Platform Filter Tabs -->
+          <div class="flex items-center space-x-1 bg-slate-200/60 dark:bg-slate-900 p-1 rounded-xl border border-slate-300/50 dark:border-slate-800 w-full md:w-auto overflow-x-auto">
+            <button
+              @click="selectedPlatform = 'all'"
+              :class="[
+                'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap',
+                selectedPlatform === 'all'
+                  ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ]"
+            >
+              {{ t('all') }}
+            </button>
+            <button
+              @click="selectedPlatform = 'd'"
+              :class="[
+                'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
+                selectedPlatform === 'd'
+                  ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ]"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>{{ t('desktop') }}</span>
+            </button>
+            <button
+              @click="selectedPlatform = 'm'"
+              :class="[
+                'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
+                selectedPlatform === 'm'
+                  ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ]"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              <span>{{ t('mobile') }}</span>
+            </button>
+            <button
+              @click="selectedPlatform = 's'"
+              :class="[
+                'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
+                selectedPlatform === 's'
+                  ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+              ]"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+              </svg>
+              <span>{{ t('server') }}</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Platform Filter Tabs -->
-        <div class="flex items-center space-x-1 bg-slate-200/60 dark:bg-slate-900 p-1 rounded-xl border border-slate-300/50 dark:border-slate-800 w-full md:w-auto overflow-x-auto">
-          <button
-            @click="selectedPlatform = 'all'"
-            :class="[
-              'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap',
-              selectedPlatform === 'all'
-                ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            ]"
-          >
-            {{ t('all') }}
-          </button>
-          <button
-            @click="selectedPlatform = 'd'"
-            :class="[
-              'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
-              selectedPlatform === 'd'
-                ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            ]"
-          >
+        <!-- Category Jump Bar -->
+        <div class="flex items-center space-x-2 overflow-x-auto py-1">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap flex items-center space-x-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
             </svg>
-            <span>{{ t('desktop') }}</span>
-          </button>
+            <span>{{ t('categories') }}:</span>
+          </span>
           <button
-            @click="selectedPlatform = 'm'"
-            :class="[
-              'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
-              selectedPlatform === 'm'
-                ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            ]"
+            v-for="cat in ['application', 'service', 'script', 'deprecated']"
+            :key="cat"
+            @click="jumpToCategory(cat)"
+            class="cursor-pointer px-3 py-1 text-xs font-medium rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-teal-500 dark:hover:border-teal-400 hover:text-teal-600 dark:hover:text-teal-400 transition-all whitespace-nowrap shadow-xs flex items-center space-x-1"
           >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <span>{{ t('mobile') }}</span>
-          </button>
-          <button
-            @click="selectedPlatform = 's'"
-            :class="[
-              'cursor-pointer px-4 py-1.5 text-xs font-medium rounded-lg transition-all flex items-center space-x-1.5 whitespace-nowrap',
-              selectedPlatform === 's'
-                ? 'bg-white dark:bg-slate-800 text-teal-600 dark:text-teal-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            ]"
-          >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
-            </svg>
-            <span>{{ t('server') }}</span>
+            <span>{{ t(cat) }}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+              {{ getProjectsByCategory(cat).length }}
+            </span>
           </button>
         </div>
       </div>
@@ -391,6 +424,7 @@ const getPlatformName = (p: string) => {
           <div v-if="getProjectsByCategory(cat).length > 0" class="space-y-6">
             <!-- Category Header -->
             <div
+              :id="'cat-' + cat"
               @click="toggleCategory(cat)"
               class="flex items-center space-x-3 border-b border-slate-200 dark:border-slate-800 pb-3 cursor-pointer select-none hover:opacity-80 transition-opacity"
             >

@@ -29,7 +29,8 @@ const messages = {
     themeToggle: 'Toggle Theme',
     themeAuto: 'Auto',
     themeDark: 'Dark',
-    themeLight: 'Light'
+    themeLight: 'Light',
+    categories: 'Categories'
   },
   cn: {
     title: '项目作品集',
@@ -59,7 +60,8 @@ const messages = {
     themeToggle: '切换主题',
     themeAuto: '自动',
     themeDark: '深色',
-    themeLight: '浅色'
+    themeLight: '浅色',
+    categories: '分类'
   }
 }
 
