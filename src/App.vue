@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { vAutoAnimate } from '@formkit/auto-animate/vue'
 import projectsData from './json/projects.json'
 
 interface ComponentItem {
@@ -453,7 +454,7 @@ const getPlatformName = (p: string) => {
       </div>
 
       <!-- Projects Categorized Sections -->
-      <div v-if="filteredProjects.length > 0" class="space-y-12">
+      <div v-if="filteredProjects.length > 0" v-auto-animate class="space-y-12">
         <template v-for="cat in ['application', 'service', 'script', 'deprecated']" :key="cat">
           <div v-if="getProjectsByCategory(cat).length > 0" class="space-y-6">
             <!-- Category Header -->
@@ -480,12 +481,16 @@ const getPlatformName = (p: string) => {
             </div>
 
             <!-- Category Projects Grid -->
-            <div v-show="!collapsedCategories[cat]" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              v-show="!collapsedCategories[cat]"
+              v-auto-animate
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
               <div
                 v-for="(project, index) in getProjectsByCategory(cat)"
-                :key="index"
+                :key="project.github || project.name || index"
                 :class="[
-                  'bg-white dark:bg-slate-900 rounded-2xl border p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group',
+                  'bg-white dark:bg-slate-900 rounded-2xl border p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group h-90 overflow-hidden',
                   project.deprecated === true
                     ? 'opacity-70 border-dashed border-slate-300 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40'
                     : 'border-slate-200 dark:border-slate-800'
@@ -549,7 +554,7 @@ const getPlatformName = (p: string) => {
             </p>
 
             <!-- Language Tags -->
-            <div class="mb-4 flex flex-wrap gap-1">
+            <div class="mb-4 flex flex-wrap gap-1 max-h-13 overflow-hidden content-start">
               <span
                 v-for="lang in project.language"
                 :key="lang"
@@ -564,11 +569,11 @@ const getPlatformName = (p: string) => {
               <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">
                 {{ t('components') }}
               </div>
-              <div class="space-y-2">
-                <div v-for="(comp, cIdx) in project.components" :key="cIdx" class="flex items-center justify-between text-xs">
-                  <div class="flex items-center space-x-2">
-                    <span class="font-medium text-slate-800 dark:text-slate-200">{{ comp.name }}</span>
-                    <span class="px-1.5 py-0.5 text-[9px] bg-slate-200/60 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded">
+              <div class="space-y-2 max-h-20 overflow-y-auto pr-1">
+                <div v-for="(comp, cIdx) in project.components" :key="cIdx" class="flex items-center justify-between text-xs gap-2">
+                  <div class="flex items-center space-x-2 min-w-0">
+                    <span class="font-medium text-slate-800 dark:text-slate-200 truncate">{{ comp.name }}</span>
+                    <span class="px-1.5 py-0.5 text-[9px] bg-slate-200/60 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded shrink-0">
                       {{ comp.framework }}
                     </span>
                   </div>
@@ -576,7 +581,7 @@ const getPlatformName = (p: string) => {
                     :href="comp.github"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="cursor-pointer text-teal-600 dark:text-teal-400 hover:underline flex items-center space-x-1"
+                    class="cursor-pointer text-teal-600 dark:text-teal-400 hover:underline flex items-center space-x-1 shrink-0"
                   >
                     <span>GitHub</span>
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
