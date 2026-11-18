@@ -255,30 +255,32 @@ const getPlatformName = (p: string) => {
               </svg>
             </button>
 
-            <div
-              v-if="languageDropdownOpen"
-              role="listbox"
-              class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
-            >
-              <button
-                v-for="option in languageOptions"
-                :key="option.value"
-                @click="setLanguage(option.value)"
-                role="option"
-                :aria-selected="languageMode === option.value"
-                :class="[
-                  'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
-                  languageMode === option.value
-                    ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                ]"
+            <Transition name="dropdown">
+              <div
+                v-if="languageDropdownOpen"
+                role="listbox"
+                class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
               >
-                <span>{{ option.label }}</span>
-                <svg v-if="languageMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-              </button>
-            </div>
+                <button
+                  v-for="option in languageOptions"
+                  :key="option.value"
+                  @click="setLanguage(option.value)"
+                  role="option"
+                  :aria-selected="languageMode === option.value"
+                  :class="[
+                    'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
+                    languageMode === option.value
+                      ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ]"
+                >
+                  <span>{{ option.label }}</span>
+                  <svg v-if="languageMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+              </div>
+            </Transition>
           </div>
 
           <!-- Theme Dropdown -->
@@ -305,44 +307,46 @@ const getPlatformName = (p: string) => {
               </svg>
             </button>
 
-            <div
-              v-if="themeDropdownOpen"
-              role="listbox"
-              class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
-            >
-              <button
-                v-for="option in themeOptions"
-                :key="option.value"
-                @click="setTheme(option.value)"
-                role="option"
-                :aria-selected="themeMode === option.value"
-                :class="[
-                  'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
-                  themeMode === option.value
-                    ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                ]"
+            <Transition name="dropdown">
+              <div
+                v-if="themeDropdownOpen"
+                role="listbox"
+                class="absolute right-0 mt-2 w-32 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg z-50"
               >
-                <span class="flex items-center space-x-2">
-                  <!-- Auto icon -->
-                  <svg v-if="option.value === 'auto'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                <button
+                  v-for="option in themeOptions"
+                  :key="option.value"
+                  @click="setTheme(option.value)"
+                  role="option"
+                  :aria-selected="themeMode === option.value"
+                  :class="[
+                    'cursor-pointer w-full flex items-center justify-between px-3 py-2 text-xs font-medium transition-colors',
+                    themeMode === option.value
+                      ? 'text-teal-600 dark:text-teal-400 bg-slate-50 dark:bg-slate-800'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ]"
+                >
+                  <span class="flex items-center space-x-2">
+                    <!-- Auto icon -->
+                    <svg v-if="option.value === 'auto'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <!-- Dark / Moon icon -->
+                    <svg v-else-if="option.value === 'dark'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <!-- Light / Sun icon -->
+                    <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span>{{ option.label }}</span>
+                  </span>
+                  <svg v-if="themeMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                   </svg>
-                  <!-- Dark / Moon icon -->
-                  <svg v-else-if="option.value === 'dark'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                  </svg>
-                  <!-- Light / Sun icon -->
-                  <svg v-else class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                  <span>{{ option.label }}</span>
-                </span>
-                <svg v-if="themeMode === option.value" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                </svg>
-              </button>
-            </div>
+                </button>
+              </div>
+            </Transition>
           </div>
         </div>
       </div>
