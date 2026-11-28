@@ -677,8 +677,8 @@
       }
     ],
     "detail": {
-      "en": "[Merge to BitFlow]",
-      "cn": "[已合并至 BitFlow]"
+      "en": "[Migrate to BitFlow]",
+      "cn": "[迁移到 BitFlow]"
     }
   },
   {
@@ -695,8 +695,8 @@
     "deprecated": true,
     "type": "application",
     "detail": {
-      "en": "[Merge to Anime Helper]",
-      "cn": "[已合并至 Anime Helper]"
+      "en": "[Migrate to Anime Helper]",
+      "cn": "[迁移到 Anime Helper]"
     }
   },
   {
@@ -943,8 +943,8 @@
       }
     ],
     "detail": {
-      "en": "System Monitor Page",
-      "cn": "系统监控页面"
+      "en": "[Migrate to Server Status]",
+      "cn": "[迁移到 Server Status]"
     }
   },
   {
@@ -993,8 +993,8 @@
       }
     ],
     "detail": {
-      "en": "[Merge to Anime Helper]",
-      "cn": "[已合并至 Anime Helper]"
+      "en": "[Migrate to Anime Helper]",
+      "cn": "[迁移到 Anime Helper]"
     }
   },
   {
@@ -1044,5 +1044,31 @@
       "en": "netPlayer OBS Live Background",
       "cn": "netPlayer OBS 直播背景"
     }
+  },
+  {
+    "name": "Server Status",
+    "github": "https://github.com/Zhoucheng133/Server-Status",
+    "icon": "/apps/status.svg",
+    "language": [
+      "en-us",
+      "zh-cn"
+    ],
+    "framework": "Fiber",
+    "platform": [
+      "s"
+    ],
+    "deprecated": false,
+    "type": "service",
+    "detail": {
+      "en": "Server Monitor Service",
+      "cn": "服务器监控服务"
+    },
+    "components": [
+      {
+        "name": "WebUI",
+        "framework": "Vue",
+        "github": "https://github.com/Zhoucheng133/Server-Status-Frontend"
+      }
+    ]
   }
 ]
