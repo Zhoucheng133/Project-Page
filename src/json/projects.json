@@ -1044,31 +1044,5 @@
       "en": "netPlayer OBS Live Background",
       "cn": "netPlayer OBS 直播背景"
     }
-  },
-  {
-    "name": "Server Status",
-    "github": "https://github.com/Zhoucheng133/Server-Status",
-    "icon": "/apps/status.svg",
-    "language": [
-      "en-us",
-      "zh-cn"
-    ],
-    "framework": "Fiber",
-    "platform": [
-      "s"
-    ],
-    "deprecated": false,
-    "type": "service",
-    "detail": {
-      "en": "Server Monitor Service",
-      "cn": "服务器监控服务"
-    },
-    "components": [
-      {
-        "name": "WebUI",
-        "framework": "Vue",
-        "github": "https://github.com/Zhoucheng133/Server-Status-Frontend"
-      }
-    ]
   }
 ]
